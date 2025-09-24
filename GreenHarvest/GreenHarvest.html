@@ -40,18 +40,65 @@
     .muted-note{font-size:0.9rem;color:#555;margin-top:8px}
     .center{display:flex;align-items:center;gap:8px}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    /* Notifications */
+    .notification{position:fixed;top:20px;right:20px;background:#fff;border-left:4px solid var(--green-500);border-radius:8px;padding:12px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:10000;max-width:300px;transform:translateX(100%);transition:transform 0.3s}
+    .notification.show{transform:translateX(0)}
+    .notification-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+    .notification-title{font-weight:600;color:var(--green-700)}
+    .notification-close{background:none;border:none;font-size:1.2rem;cursor:pointer;color:#666}
+    /* Chatbot Styles */
+    .chatbot-container{position:fixed;bottom:20px;right:20px;width:350px;height:500px;background:#fff;border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,0.2);z-index:1000;display:none;flex-direction:column;overflow:hidden}
+    .chatbot-header{background:linear-gradient(45deg,var(--green-700),var(--green-500));color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    .chatbot-title{font-weight:600;font-size:16px}
+    .chatbot-close{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:5px}
+    .chatbot-messages{flex:1;padding:15px;overflow-y:auto;background:#f8f9fa}
+    .chatbot-message{margin-bottom:15px;display:flex;align-items:flex-start}
+    .chatbot-message.user{justify-content:flex-end}
+    .chatbot-message.bot{justify-content:flex-start}
+    .message-bubble{max-width:80%;padding:10px 15px;border-radius:18px;word-wrap:break-word;font-size:14px;line-height:1.4}
+    .message-bubble.user{background:var(--green-500);color:#fff;border-bottom-right-radius:5px}
+    .message-bubble.bot{background:#fff;color:#333;border:1px solid #e0e0e0;border-bottom-left-radius:5px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+    .chatbot-input-container{padding:15px;background:#fff;border-top:1px solid #e0e0e0;display:flex;gap:10px}
+    .chatbot-input{flex:1;padding:10px;border:1px solid #ddd;border-radius:20px;font-size:14px;outline:none}
+    .chatbot-input:focus{border-color:var(--green-500)}
+    .chatbot-send{background:var(--green-500);color:#fff;border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+    .chatbot-send:hover{background:var(--green-700)}
+    .chatbot-send:disabled{background:#ccc;cursor:not-allowed}
+    .chatbot-toggle{position:fixed;bottom:20px;right:20px;width:60px;height:60px;background:linear-gradient(45deg,var(--green-700),var(--green-500));color:#fff;border:none;border-radius:50%;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,0.3);z-index:1001;display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform 0.3s}
+    .chatbot-toggle:hover{transform:scale(1.1)}
+    .chatbot-toggle.hidden{display:none}
+    .typing-indicator{display:flex;align-items:center;gap:5px;padding:10px 15px;color:#666;font-style:italic}
+    .typing-dots{display:flex;gap:3px}
+    .typing-dot{width:6px;height:6px;background:#999;border-radius:50%;animation:typing 1.4s infinite}
+    .typing-dot:nth-child(2){animation-delay:0.2s}
+    .typing-dot:nth-child(3){animation-delay:0.4s}
+    @keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}}
+
+    /* Mobile Enhancements */
+    @media(max-width:768px){
+      .grid{grid-template-columns:1fr;gap:12px}
+      .notification{right:10px;left:10px;max-width:none}
+      .chatbot-container{width:calc(100vw - 20px);height:calc(100vh - 100px);bottom:10px;right:10px;left:10px}
+      .chatbot-toggle{bottom:10px;right:10px}
+    }
   </style>
 </head>
 <body>
   <header role="banner">
-    <h1>🌾 GreenHarvest</h1>
+    <h1 id="appTitle">🌾 GreenHarvest</h1>
   </header>
 
   <main class="wrap" role="main">
     <section class="hero">
-      <h2>Plan Smarter. Grow Better. 🌱</h2>
-      <p class="small">Enter soil details, upload a leaf photo, or speak in your language. The app will give a quick recommendation.</p>
+      <h2 id="heroTitle">Plan Smarter. Grow Better. 🌱</h2>
+      <p id="heroDesc" class="small">Enter soil details. The Site will give a quick recommendation.</p>
     </section>
+
+    <div class="grid">
+
+
+
+    </div>
 
     <div class="grid">
       <div class="card" aria-labelledby="formTitle">
@@ -71,108 +118,339 @@
         </div>
 
         <form id="advisorForm" style="margin-top:12px;">
-          <label for="soil">Soil Type</label>
+          <label id="soilLabel" for="soil">Soil Type</label>
           <select id="soil" required aria-required="true">
             <option value="">-- Select --</option>
-            <option value="loamy">Loamy</option>
-            <option value="clay">Clay</option>
-            <option value="sandy">Sandy</option>
-            <option value="silt">Silt</option>
-            <option value="peat">Peat</option>
-            <option value="saline">Saline</option>
+            <option value="loamy" data-key="soil_loamy">Loamy</option>
+            <option value="clay" data-key="soil_clay">Clay</option>
+            <option value="sandy" data-key="soil_sandy">Sandy</option>
+            <option value="silt" data-key="soil_silt">Silt</option>
+            <option value="peat" data-key="soil_peat">Peat</option>
+            <option value="saline" data-key="soil_saline">Saline</option>
           </select>
 
-          <label for="season">Season</label>
+          <label id="seasonLabel" for="season">Season</label>
           <select id="season" required>
             <option value="">-- Select --</option>
-            <option value="summer">Summer</option>
-            <option value="winter">Winter</option>
-            <option value="monsoon">Monsoon</option>
+            <option value="summer" data-key="season_summer">Summer</option>
+            <option value="winter" data-key="season_winter">Winter</option>
+            <option value="monsoon" data-key="season_monsoon">Monsoon</option>
           </select>
 
-          <label for="ph">Soil pH</label>
+          <label id="phLabel" for="ph">Soil pH</label>
           <input id="ph" type="number" step="0.1" min="0" max="14" placeholder="e.g. 6.5" />
 
-          <label for="rainfall">Rainfall (mm)</label>
+          <label id="rainLabel" for="rainfall">Rainfall (mm)</label>
           <input id="rainfall" type="number" placeholder="e.g. 120" />
 
-          <label for="imageInput">Upload field / leaf image (optional)</label>
-          <input id="imageInput" type="file" accept="image/*" />
 
-          <canvas id="canvas" style="display:none"></canvas>
-          <img id="imgPreview" class="img-preview" alt="Image preview" />
-
-          <div class="muted-note">Tip: For leaf diagnosis, include a close-up of the affected leaf and underside if possible.</div>
 
           <button id="submitBtn" type="submit" class="primary">🌟 Get Recommendation</button>
         </form>
 
         <div class="result" id="resultBox" role="status" aria-live="polite">
           <h3 id="recTitle">✅ Recommendation</h3>
-          <p><strong>Crop:</strong> <span id="recCrop"></span></p>
-          <p><strong>Fertilizer / Input:</strong> <span id="recFert"></span></p>
-          <p><strong>Tip:</strong> <span id="recTip"></span></p>
+          <p><strong id="labelCrop">Crop:</strong> <span id="recCrop"></span></p>
+          <p><strong id="labelFert">Fertilizer / Input:</strong> <span id="recFert"></span></p>
+          <p><strong id="labelTip">Tip:</strong> <span id="recTip"></span></p>
           <p class="small" id="recConfidence"></p>
         </div>
       </div>
       <aside class="card" aria-labelledby="diagTitle">
-        <h3 id="diagTitle">Quick diagnostics & actions</h3>
-
-        <div style="margin-top:10px">
-          <p><strong>Image analysis:</strong></p>
-          <p id="imgAnalysis" class="small">No image analyzed yet.</p>
-        </div>
+        <h3 id="diagTitle">Quick actions</h3>
 
         <hr style="margin:12px 0;border:none;border-top:1px solid #eee" />
 
         <div>
-          <p><strong>Local tips</strong></p>
+          <p><strong id="localTipsTitle">Local tips</strong></p>
           <ul class="small">
-            <li>Rotate crops to improve soil health.</li>
-            <li>Use compost & green manure to boost organic matter.</li>
-            <li>Test pH every 2 years; liming corrects acidity.</li>
+            <li id="tip1">Rotate crops to improve soil health.</li>
+            <li id="tip2">Use compost & green manure to boost organic matter.</li>
+            <li id="tip3">Test pH every 2 years; liming corrects acidity.</li>
           </ul>
         </div>
 
         <div style="margin-top:12px">
-          <p><strong>Offline mode</strong></p>
-          <p class="small">This page can work offline — your entries are stored locally and analyzed on the device (stub analysis).</p>
+          <p><strong id="offlineTitle">Offline mode</strong></p>
+          <p id="offlineDesc" class="small">This page can work offline — your entries are stored locally and analyzed on the device (stub analysis).</p>
+        </div>
+
+        <div style="margin-top:12px">
+          <p><strong>🔧 Troubleshooting</strong></p>
+          <ul class="small">
+            <li>Use Chrome, Edge, or Firefox for best experience</li>
+            <li>Enable microphone permission for speech features</li>
+            <li>Check browser console (F12) for errors</li>
+            <li>Try refreshing the page if issues persist</li>
+          </ul>
         </div>
       </aside>
     </div>
 
     <footer>
-      <p>To the farmer, every sunrise is not just a morning — it’s hope planted in the soil.</p>
+      <p id="footerQuote">To the farmer, every sunrise is not just a morning — it’s hope planted in the soil.</p>
     </footer>
   </main>
 
+  <!-- Notification Container -->
+  <div id="notificationContainer"></div>
+
+  <!-- Chatbot Toggle Button -->
+  <button id="chatbotToggle" class="chatbot-toggle" title="Open Chatbot">💬</button>
+
+  <!-- Chatbot Container -->
+  <div id="chatbotContainer" class="chatbot-container">
+    <div class="chatbot-header">
+      <div class="chatbot-title" id="chatbotTitle">🌱 Smart Agri Chat</div>
+      <button id="chatbotClose" class="chatbot-close">×</button>
+    </div>
+    <div id="chatbotMessages" class="chatbot-messages">
+      <div class="chatbot-message bot">
+        <div class="message-bubble bot">
+          <strong>Welcome to GreenHarvest Chat! 🌱</strong><br>
+          I can help you with:<br>
+          • Crop recommendations<br>
+          • Soil health tips<br>
+          • Farming advice<br>
+          • Weather guidance<br><br>
+          Ask me anything about agriculture!
+        </div>
+      </div>
+    </div>
+    <div class="chatbot-input-container">
+      <input type="text" id="chatbotInput" class="chatbot-input" placeholder="Ask about farming..." maxlength="500">
+      <button id="chatbotSend" class="chatbot-send">➤</button>
+    </div>
+  </div>
+
   <script>
+  // --- Agriculture Chatbot Logic ---
+  const agriBotAnswers = [
+    { q: /crop|recommend/i, a: "For loamy soil, rice and wheat are great choices. For sandy soil, consider peanuts or watermelon." },
+    { q: /soil health|improve/i, a: "Add organic compost and rotate crops to maintain soil health." },
+    { q: /fertilizer|input/i, a: "Use balanced NPK fertilizers and test your soil before application." },
+    { q: /weather|rain|season/i, a: "Check local forecasts. For monsoon, plant paddy; for summer, try maize or millet." },
+    { q: /pest|disease/i, a: "Use integrated pest management and natural remedies like neem oil." },
+    { q: /ph/i, a: "Ideal soil pH for most crops is 6.0 to 7.5. Test regularly and lime if acidic." },
+    { q: /hello|hi|hey/i, a: "Hello! How can I help you with your farm today?" },
+    { q: /thank/i, a: "You’re welcome! Happy farming!" },
+    { q: /.*/, a: "I’m here to help with agriculture. Please ask about crops, soil, or farming tips!" }
+  ];
+
+  function agriBotReply(msg) {
+    for (let i = 0; i < agriBotAnswers.length; i++) {
+      if (agriBotAnswers[i].q.test(msg)) return agriBotAnswers[i].a;
+    }
+    return agriBotAnswers[agriBotAnswers.length - 1].a;
+  }
+
+  // Chatbot UI logic
+  const chatbotToggle = document.getElementById('chatbotToggle');
+  const chatbotContainer = document.getElementById('chatbotContainer');
+  const chatbotClose = document.getElementById('chatbotClose');
+  const chatbotSend = document.getElementById('chatbotSend');
+  const chatbotInput = document.getElementById('chatbotInput');
+  const chatbotMessages = document.getElementById('chatbotMessages');
+
+  chatbotToggle.onclick = () => chatbotContainer.style.display = 'flex';
+  chatbotClose.onclick = () => chatbotContainer.style.display = 'none';
+
+  function addMessage(text, sender) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'chatbot-message ' + sender;
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble ' + sender;
+    bubble.innerHTML = text;
+    msgDiv.appendChild(bubble);
+    chatbotMessages.appendChild(msgDiv);
+    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+  }
+
+  chatbotSend.onclick = () => {
+    const userMsg = chatbotInput.value.trim();
+    if (!userMsg) return;
+    addMessage(userMsg, 'user');
+    chatbotInput.value = '';
+    setTimeout(() => {
+      const reply = agriBotReply(userMsg);
+      addMessage(reply, 'bot');
+    }, 600);
+  };
+  chatbotInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') chatbotSend.click();
+  });
+
+  // --- End Agriculture Chatbot Logic ---
   const strings = {
     en: {
+      appTitle: '🌾 GreenHarvest',
+      heroTitle: 'Plan Smarter. Grow Better. 🌱',
+      heroDesc: 'Enter soil details or speak in your language. The app will give a quick recommendation.',
+      form_field_details: 'Field details',
+      soilLabel: 'Soil Type',
+      seasonLabel: 'Season',
+      phLabel: 'Soil pH',
+      rainLabel: 'Rainfall (mm)',
+      phPlaceholder: 'e.g. 6.5',
+      rainPlaceholder: 'e.g. 120',
+      imageLabel: 'Field Documentation',
+      tipNote: 'Tip: Use the Field Gallery below to document your crops and field conditions.',
+      submit: '🌟 Get Recommendation',
+      imgAnalysisTitle: 'Image analysis:',
+      localTipsTitle: 'Local tips',
+      tip1: 'Rotate crops to improve soil health.',
+      tip2: 'Use compost & green manure to boost organic matter.',
+      tip3: 'Test pH every 2 years; liming corrects acidity.',
+      offlineTitle: 'Offline mode',
+      offlineDesc: 'This page can work offline — your entries are stored locally and analyzed on the device (stub analysis).',
+      footerQuote: 'To the farmer, every sunrise is not just a morning — it’s hope planted in the soil.',
+      labelCrop: 'Crop:',
+      labelFert: 'Fertilizer / Input:',
+      labelTip: 'Tip:',
+      soil_loamy: 'Loamy', soil_clay: 'Clay', soil_sandy: 'Sandy', soil_silt: 'Silt', soil_peat: 'Peat', soil_saline: 'Saline',
+      season_summer: 'Summer', season_winter: 'Winter', season_monsoon: 'Monsoon',
       speakPlaceholder: "Say something like: 'My leaves are yellow, what to do?'",
       imgNo: "No image analyzed yet.",
       analysisNitrogen: "Yellowing detected → possible nitrogen deficiency.",
       analysisFungal: "Dark spots detected → possible fungal disease.",
       analysisHealthy: "Leaf looks generally healthy.",
       resultTitle: "✅ Recommendation",
-      listenUnavailable: "Speech synthesis not supported in this browser."
+      listenUnavailable: "Speech synthesis not supported in this browser.",
+      nothingToSpeak: "Nothing to speak yet — generate a recommendation first.",
+      analyzing: "Analyzing…",
+      selectOption: "-- Select --",
+      chatbotTitle: "🌱 Smart Agri Chat",
+      chatbotWelcome: "Welcome to GreenHarvest Chat! 🌱",
+      chatbotHelp: "I can help you with:",
+      chatbotFeatures: "• Crop recommendations<br>• Soil health tips<br>• Farming advice<br>• Weather guidance",
+      chatbotAsk: "Ask me anything about agriculture!",
+      chatbotPlaceholder: "Ask about farming...",
+      chatbotTyping: "Typing..."
     },
     hi: {
+      appTitle: '🌾 ग्रीनहार्वेस्ट',
+      heroTitle: 'स्मार्ट योजना. बेहतर खेती. 🌱',
+      heroDesc: 'मिट्टी विवरण भरें या अपनी भाषा में बोलें। ऐप तुरंत सुझाव देगा।',
+      form_field_details: 'खेत का विवरण',
+      soilLabel: 'मिट्टी का प्रकार',
+      seasonLabel: 'मौसम',
+      phLabel: 'मृदा pH',
+      rainLabel: 'वर्षा (मिमी)',
+      phPlaceholder: 'जैसे 6.5',
+      rainPlaceholder: 'जैसे 120',
+      imageLabel: 'खेत दस्तावेज़ीकरण',
+      tipNote: 'टिप: अपनी फसलों और खेत की स्थिति का दस्तावेज़ीकरण करने के लिए नीचे दिए गए फील्ड गैलरी का उपयोग करें।',
+      submit: '🌟 सुझाव प्राप्त करें',
+      imgAnalysisTitle: 'चित्र विश्लेषण:',
+      localTipsTitle: 'स्थानीय सुझाव',
+      tip1: 'मिट्टी स्वास्थ्य के लिए फसल चक्र अपनाएँ।',
+      tip2: 'जैविक खाद और ग्रीन मैन्योर मिलाएँ।',
+      tip3: 'हर 2 साल में pH जाँचें; चूना अम्लता ठीक करता है।',
+      offlineTitle: 'ऑफ़लाइन मोड',
+      offlineDesc: 'यह पेज ऑफ़लाइन भी काम कर सकता है — आपके इनपुट डिवाइस पर सुरक्षित और विश्लेषित होते हैं (स्टब विश्लेषण)।',
+      footerQuote: 'किसान के लिए हर सूर्योदय सिर्फ सुबह नहीं — मिट्टी में बोई उम्मीद है।',
+      labelCrop: 'फसल:',
+      labelFert: 'उर्वरक / इनपुट:',
+      labelTip: 'सुझाव:',
+      soil_loamy: 'दोमट', soil_clay: 'चिकनी', soil_sandy: 'बलुई', soil_silt: 'गाद', soil_peat: 'पीट', soil_saline: 'लवणीय',
+      season_summer: 'गर्मी', season_winter: 'सर्दी', season_monsoon: 'मानसून',
       speakPlaceholder: "कुछ बोलिए: 'मेरे पत्ते पीले हो रहे हैं, क्या करें?'",
       imgNo: "कोई इमेज अभी तक विश्लेषित नहीं हुई।",
       analysisNitrogen: "पीला होना मिला → सम्भावित नाइट्रोजन की कमी।",
       analysisFungal: "काले धब्बे मिले → सम्भावित फफूंदी संक्रमण।",
       analysisHealthy: "पत्ती सामान्य दिख रही है।",
-      resultTitle: "✅ सुझाव"
+      resultTitle: "✅ सुझाव",
+      listenUnavailable: "इस ब्राउज़र में स्पीच सिंथेसिस समर्थित नहीं है।",
+      nothingToSpeak: "अभी तक कुछ नहीं बोलना है — पहले सुझाव प्राप्त करें।",
+      analyzing: "विश्लेषण कर रहे हैं…",
+      selectOption: "-- चुनें --",
+      chatbotTitle: "🌱 स्मार्ट एग्री चैट",
+      chatbotWelcome: "ग्रीनहार्वेस्ट चैट में आपका स्वागत है! 🌱",
+      chatbotHelp: "मैं आपकी मदद कर सकता हूँ:",
+      chatbotFeatures: "• फसल सुझाव<br>• मिट्टी स्वास्थ्य टिप्स<br>• खेती सलाह<br>• मौसम मार्गदर्शन",
+      chatbotAsk: "कृषि के बारे में कुछ भी पूछें!",
+      chatbotPlaceholder: "खेती के बारे में पूछें...",
+      chatbotTyping: "टाइप कर रहे हैं..."
     }
   };
+  const cropHiMap = {
+    'Maize':'मक्का', 'Wheat':'गेहूँ', 'Groundnut':'मूंगफली', 'Rice':'धान', 'Potato':'आलू',
+    'Legumes':'दलहन', 'Bajra':'बाजरा', 'Barley':'जौ', 'Cotton':'कपास', 'Sugarcane':'गन्ना', 'Jowar':'ज्वार'
+  };
+  function translateTipToHindi(tip){
+    if (!tip) return '';
+    let t = tip;
+    t = t.replace('Ensure irrigation every 7–10 days during dry spells.', 'सूखे में हर 7–10 दिन सिंचाई सुनिश्चित करें.');
+    t = t.replace('Maintain pH ~6.5 and apply basal fertilizer.', 'pH ~6.5 रखें और बेसल खाद दें.');
+    t = t.replace('Avoid waterlogging; ensure well-drained seedbeds.', 'जलभराव से बचें; अच्छी जलनिकासी वाले बेड बनाएं.');
+    t = t.replace('Puddled fields and standing water management are needed.', 'धान के लिए क्यारियाँ पड्डल रखें और जल प्रबंधन करें.');
+    t = t.replace('Prevent soil acidity; manage tuber cut injuries.', 'मृदा अम्लता से बचें; कंद के कटाव की सुरक्षा करें.');
+    t = t.replace('Legumes improve soil N; rotate with cereals.', 'दलहन मिट्टी में नाइट्रोजन बढ़ाते हैं; अनाज के साथ फसल चक्र अपनाएँ.');
+    t = t.replace('Best for dry regions, drought-tolerant crop.', 'सूखे क्षेत्रों के लिए उपयुक्त, सूखा-सहनशील फसल.');
+    t = t.replace('Requires cool weather and well-drained soil.', 'ठंडे मौसम और अच्छी जलनिकासी वाली मिट्टी की आवश्यकता.');
+    t = t.replace('Tolerates alkaline soil, add gypsum for better yield.', 'क्षारीय मिट्टी सहनशील; बेहतर उपज के लिए जिप्सम मिलाएँ.');
+    t = t.replace('Needs high water supply and fertile soil.', 'उच्च जल आपूर्ति और उपजाऊ मिट्टी की आवश्यकता.');
+    t = t.replace('Ideal for drought-prone areas.', 'सूखा-प्रवण क्षेत्रों के लिए उपयुक्त.');
+    t = t.replace('Also consider N-fixing cover crops or apply recommended nitrogen fertilizer.', 'N फिक्स करने वाली ढकाव फसलें अपनाएँ या अनुशंसित नाइट्रोजन खाद दें.');
+    t = t.replace('Inspect for fungal signs; consider cultural controls and consult agronomist before chemical use.', 'फफूंद के लक्षण देखें; सांस्कृतिक उपाय अपनाएँ और रसायन से पहले कृषि विशेषज्ञ से सलाह लें.');
+    t = t.replace('Acidic soil detected; apply agricultural lime as per soil test.', 'अम्लीय मिट्टी पाई गई; मृदा परीक्षण अनुसार कृषि चुना दें.');
+    t = t.replace('High rainfall suits paddy; manage water & seedlings carefully.', 'अधिक वर्षा में धान उपयुक्त; पानी व पौध प्रबंधन सावधानी से करें.');
+    return t;
+  }
+  
+  // Declare variables first
   const langSelect = document.getElementById('langSelect');
+  
+  function applyI18n(){
+    const L = langSelect.value;
+    const t = strings[L];
+    if (!t) return;
+    const set = (id, key) => { const el = document.getElementById(id); if (el && t[key]) el.innerText = t[key]; };
+    set('appTitle','appTitle');
+    set('heroTitle','heroTitle');
+    set('heroDesc','heroDesc');
+    set('formTitle','form_field_details');
+    set('soilLabel','soilLabel');
+    set('seasonLabel','seasonLabel');
+    set('phLabel','phLabel');
+    set('rainLabel','rainLabel');
+    set('imageLabel','imageLabel');
+    set('tipNote','tipNote');
+    // Update placeholders
+    const phInput = document.getElementById('ph');
+    const rainInput = document.getElementById('rainfall');
+    if (phInput && t.phPlaceholder) phInput.placeholder = t.phPlaceholder;
+    if (rainInput && t.rainPlaceholder) rainInput.placeholder = t.rainPlaceholder;
+    const submitBtnEl = document.getElementById('submitBtn'); if (submitBtnEl && t.submit) submitBtnEl.innerText = t.submit;
+    set('localTipsTitle','localTipsTitle');
+    set('tip1','tip1'); set('tip2','tip2'); set('tip3','tip3');
+    set('offlineTitle','offlineTitle'); set('offlineDesc','offlineDesc');
+    set('footerQuote','footerQuote');
+    set('labelCrop','labelCrop'); set('labelFert','labelFert'); set('labelTip','labelTip');
+    // Options
+    document.querySelectorAll('#soil option[data-key]').forEach(opt => { const k = opt.getAttribute('data-key'); if (t[k]) opt.innerText = t[k]; });
+    document.querySelectorAll('#season option[data-key]').forEach(opt => { const k = opt.getAttribute('data-key'); if (t[k]) opt.innerText = t[k]; });
+    
+    // Update "-- Select --" options
+    document.querySelectorAll('#soil option[value=""]').forEach(opt => {
+      if (t.selectOption) opt.innerText = t.selectOption;
+    });
+    document.querySelectorAll('#season option[value=""]').forEach(opt => {
+      if (t.selectOption) opt.innerText = t.selectOption;
+    });
+    // Mic/Listen buttons
+    const listenBtnEl = document.getElementById('listenBtn'); if (listenBtnEl) listenBtnEl.title = L==='hi' ? 'अपना प्रश्न बोलें' : 'Speak your question';
+    const speakOutBtnEl = document.getElementById('speakOutBtn'); if (speakOutBtnEl) speakOutBtnEl.title = L==='hi' ? 'सुझाव सुनें' : 'Hear recommendation';
+    // Update chatbot elements
+    const chatbotTitle = document.getElementById('chatbotTitle');
+    const chatbotInput = document.getElementById('chatbotInput');
+    if (chatbotTitle) chatbotTitle.innerText = t.chatbotTitle;
+    if (chatbotInput) chatbotInput.placeholder = t.chatbotPlaceholder;
+    // Update result title
+    document.getElementById('recTitle').innerText = strings[L].resultTitle;
+  }
   const listenBtn = document.getElementById('listenBtn');
   const speakOutBtn = document.getElementById('speakOutBtn');
-  const imageInput = document.getElementById('imageInput');
-  const imgPreview = document.getElementById('imgPreview');
-  const canvas = document.getElementById('canvas');
-  const imgAnalysis = document.getElementById('imgAnalysis');
   const advisorForm = document.getElementById('advisorForm');
   const resultBox = document.getElementById('resultBox');
   const recCrop = document.getElementById('recCrop');
@@ -181,64 +459,14 @@
   const recConfidence = document.getElementById('recConfidence');
   const submitBtn = document.getElementById('submitBtn');
 
-  let lastImageData = null;
   let lastImageResult = null;
   let recognition = null;
-  imageInput.addEventListener('change', async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    imgPreview.src = url;
-    await new Promise(res => imgPreview.onload = res);
-    const ctx = canvas.getContext('2d');
-    canvas.width = imgPreview.naturalWidth;
-    canvas.height = imgPreview.naturalHeight;
-    ctx.drawImage(imgPreview, 0, 0);
-    try {
-      const imgData = ctx.getImageData(0,0,canvas.width,canvas.height).data;
-      lastImageData = imgData;
-      const stats = analyzeImage(imgData);
-      lastImageResult = stats;
-      displayImgAnalysis(stats);
-    } catch (err) {
-      console.error('Image analysis error', err);
-      imgAnalysis.innerText = strings[langSelect.value].imgNo;
-    }
-  });
 
-  function analyzeImage(data) {
-    let r=0,g=0,b=0, count=0;
-    let darkSpots = 0;
-    for (let i=0;i<data.length;i+=4){
-      const rr = data[i], gg = data[i+1], bb = data[i+2];
-      r += rr; g += gg; b += bb;
-      count++;
-      if (rr < 80 && gg < 80 && bb < 80) darkSpots++;
-    }
-    const avgR = r/count, avgG = g/count, avgB = b/count;
-    const isYellowing = (avgR > 120 && avgG > 100 && avgB < 110 && (avgR - avgG) < 50 && (avgG - avgB) > 20);
-    const isDarkSpots = (darkSpots / count) > 0.01;
-    return {avgR, avgG, avgB, isYellowing, isDarkSpots, darkRatio: darkSpots/count};
-  }
-
-  function displayImgAnalysis(stats){
-    const L = langSelect.value;
-    if (!stats) {
-      imgAnalysis.innerText = strings[L].imgNo;
-      return;
-    }
-    if (stats.isDarkSpots) {
-      imgAnalysis.innerText = strings[L].analysisFungal;
-    } else if (stats.isYellowing) {
-      imgAnalysis.innerText = strings[L].analysisNitrogen;
-    } else {
-      imgAnalysis.innerText = strings[L].analysisHealthy;
-    }
-  }
+  
   advisorForm.addEventListener('submit', (ev) => {
     ev.preventDefault();
     submitBtn.disabled = true;
-    submitBtn.innerText = "Analyzing…";
+    submitBtn.innerText = (strings[langSelect.value] && strings[langSelect.value].analyzing) || "Analyzing…";
 
     const soil = document.getElementById('soil').value;
     const season = document.getElementById('season').value;
@@ -246,6 +474,17 @@
     const rain = parseFloat(document.getElementById('rainfall').value);
     const phVal = (isNaN(ph) ? 7.0 : ph);
     const rainVal = (isNaN(rain) ? 100 : rain);
+    
+    // Debug logging
+    console.log('Form submitted with:', { soil, season, phVal, rainVal });
+    
+    // Basic validation
+    if (!soil || !season) {
+      alert('Please select both soil type and season');
+      submitBtn.disabled = false;
+      submitBtn.innerText = strings[langSelect.value].submit || "🌟 Get Recommendation";
+      return;
+    }
     const candidates = [
   {crop:'Maize', soils:['loamy','silt'], seasons:['summer','monsoon'], phRange:[5.5,7.5], rainMin:200},
   {crop:'Wheat', soils:['loamy','clay'], seasons:['winter'], phRange:[6.0,7.5], rainMin:300},
@@ -288,18 +527,7 @@ if (best.crop === 'Sugarcane') { fert = 'Urea + DAP + Potash'; tip = 'Needs high
 if (best.crop === 'Jowar') { fert = 'Low fertilizer requirement'; tip = 'Ideal for drought-prone areas.'; }
 
     let confidence = Math.max(0.4, Math.min(0.95, best.score/6));
-    if (lastImageResult){
-      if (lastImageResult.isYellowing) {
-        if (best.crop !== 'Legumes') {
-          tip += ' Also consider N-fixing cover crops or apply recommended nitrogen fertilizer.';
-        }
-        confidence += 0.05;
-      }
-      if (lastImageResult.isDarkSpots) {
-        tip += ' Inspect for fungal signs; consider cultural controls and consult agronomist before chemical use.';
-        confidence -= 0.05;
-      }
-    }
+    
     if (phVal < 5.5) {
       fert = 'Apply lime + organic manure; then choose tolerant crops';
       tip = 'Acidic soil detected; apply agricultural lime as per soil test.';
@@ -317,22 +545,44 @@ if (best.crop === 'Jowar') { fert = 'Low fertilizer requirement'; tip = 'Ideal f
         }
       }
     }
-    recCrop.innerText = best.crop;
-    recFert.innerText = fert;
-    recTip.innerText = tip;
-    recConfidence.innerText = `Confidence: ${(confidence*100).toFixed(0)}%`;
-    document.getElementById('recTitle').innerText = strings[langSelect.value].resultTitle;
-    resultBox.style.display = 'block';
-    const speakText = `${best.crop}. ${tip}.`;
+    const Ls = langSelect.value;
+    const cropOut = Ls==='hi' ? (cropHiMap[best.crop] || best.crop) : best.crop;
+    const tipOut = Ls==='hi' ? translateTipToHindi(tip) : tip;
+    const fertOut = Ls==='hi' ? translateFertToHindi(fert) : fert;
+    // Update recommendation display
+    if (recCrop) recCrop.innerText = cropOut;
+    if (recFert) recFert.innerText = fertOut;
+    if (recTip) recTip.innerText = tipOut;
+    
+    const confLabel = Ls==='hi' ? 'विश्वास' : 'Confidence';
+    if (recConfidence) recConfidence.innerText = `${confLabel}: ${(confidence*100).toFixed(0)}%`;
+    
+    const recTitleEl = document.getElementById('recTitle');
+    if (recTitleEl) recTitleEl.innerText = strings[Ls].resultTitle;
+    
+    // Show result box
+    if (resultBox) {
+      resultBox.style.display = 'block';
+      resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    const speakText = Ls === 'hi' ? `${cropOut}. ${tipOut}.` : `${cropOut}. ${tipOut}.`;
     window.currentSpeechText = speakText;
+    
+    // Reset button
     submitBtn.disabled = false;
-    submitBtn.innerText = "🌟 Get Recommendation";
+    submitBtn.innerText = strings[Ls].submit || "🌟 Get Recommendation";
+    
+    console.log('Recommendation generated:', { cropOut, fertOut, tipOut, confidence });
   });
   listenBtn.addEventListener('click', () => {
     const L = langSelect.value === 'hi' ? 'hi-IN' : 'en-IN';
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert('Speech recognition not supported in this browser.');
+      const message = langSelect.value === 'hi' ? 
+        'इस ब्राउज़र में स्पीच रिकॉग्निशन समर्थित नहीं है। कृपया Chrome या Edge का उपयोग करें।' : 
+        'Speech recognition not supported in this browser. Please use Chrome or Edge.';
+      alert(message);
       return;
     }
     if (recognition) {
@@ -345,7 +595,7 @@ if (best.crop === 'Jowar') { fert = 'Low fertilizer requirement'; tip = 'Ideal f
     recognition.lang = L;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
-    listenBtn.innerText = '⏺️ Listening...';
+    listenBtn.innerText = '⏺ Listening...';
     recognition.start();
     recognition.onresult = (ev) => {
       const transcript = ev.results[0][0].transcript;
@@ -366,46 +616,182 @@ if (best.crop === 'Jowar') { fert = 'Low fertilizer requirement'; tip = 'Ideal f
 
   function fillFromSpeech(text){
     const lower = text.toLowerCase();
-    ['loamy','clay','sandy','silt','peat','saline'].forEach(s => {
-      if (lower.includes(s)) document.getElementById('soil').value = s;
+    const lang = langSelect.value;
+    
+    // Soil type recognition (English and Hindi)
+    const soilKeywords = {
+      'loamy': ['loamy', 'दोमट', 'दोमटी'],
+      'clay': ['clay', 'चिकनी', 'चिकनी मिट्टी'],
+      'sandy': ['sandy', 'बलुई', 'बालू'],
+      'silt': ['silt', 'गाद', 'गादी'],
+      'peat': ['peat', 'पीट'],
+      'saline': ['saline', 'लवणीय', 'नमकीन']
+    };
+    
+    Object.keys(soilKeywords).forEach(soilType => {
+      if (soilKeywords[soilType].some(keyword => lower.includes(keyword))) {
+        document.getElementById('soil').value = soilType;
+      }
     });
-    if (lower.includes('summer')) document.getElementById('season').value = 'summer';
-    if (lower.includes('winter')) document.getElementById('season').value = 'winter';
-    if (lower.includes('monsoon') || lower.includes('rain')) document.getElementById('season').value = 'monsoon';
-    const phMatch = lower.match(/ph\s*[:\s]*([0-9]\.?[0-9]?)/) || lower.match(/([0-9]\.[0-9])\s*pH/i);
-    if (phMatch) document.getElementById('ph').value = phMatch[1];
-    const rainMatch = lower.match(/rain(?:fall)?\s*[:\s]*([0-9]{1,4})/) || lower.match(/([0-9]{2,4})\s*mm/);
-    if (rainMatch) document.getElementById('rainfall').value = rainMatch[1];
-    imgAnalysis.innerText = `Recognized: "${text}"`;
+    
+    // Season recognition (English and Hindi)
+    const seasonKeywords = {
+      'summer': ['summer', 'गर्मी', 'ग्रीष्म'],
+      'winter': ['winter', 'सर्दी', 'शीत'],
+      'monsoon': ['monsoon', 'मानसून', 'वर्षा', 'rain', 'बारिश']
+    };
+    
+    Object.keys(seasonKeywords).forEach(season => {
+      if (seasonKeywords[season].some(keyword => lower.includes(keyword))) {
+        document.getElementById('season').value = season;
+      }
+    });
+    
+    // pH recognition (English and Hindi)
+    const phPatterns = [
+      /ph\s*[:\s]*([0-9]\.?[0-9]?)/i,
+      /([0-9]\.[0-9])\s*pH/i,
+      /([0-9]\.?[0-9]?)\s*पीएच/i,
+      /पीएच\s*[:\s]*([0-9]\.?[0-9]?)/i
+    ];
+    
+    for (const pattern of phPatterns) {
+      const match = lower.match(pattern);
+      if (match) {
+        document.getElementById('ph').value = match[1];
+        break;
+      }
+    }
+    
+    // Rainfall recognition (English and Hindi)
+    const rainPatterns = [
+      /rain(?:fall)?\s*[:\s]*([0-9]{1,4})/i,
+      /([0-9]{2,4})\s*mm/i,
+      /वर्षा\s*[:\s]*([0-9]{1,4})/i,
+      /([0-9]{2,4})\s*मिमी/i,
+      /बारिश\s*[:\s]*([0-9]{1,4})/i
+    ];
+    
+    for (const pattern of rainPatterns) {
+      const match = lower.match(pattern);
+      if (match) {
+        document.getElementById('rainfall').value = match[1];
+        break;
+      }
+    }
   }
   speakOutBtn.addEventListener('click', () => {
     if (!window.speechSynthesis) {
-      alert(strings[langSelect.value].listenUnavailable);
+      const message = langSelect.value === 'hi' ? 
+        'इस ब्राउज़र में टेक्स्ट-टू-स्पीच समर्थित नहीं है। कृपया Chrome या Edge का उपयोग करें।' : 
+        'Text-to-speech not supported in this browser. Please use Chrome or Edge.';
+      alert(message);
       return;
     }
-    const text = window.currentSpeechText || (recTip.innerText ? `${recCrop.innerText}. ${recTip.innerText}` : '');
+    const Ls = langSelect.value;
+    const text = window.currentSpeechText || (recTip.innerText ? (Ls==='hi' ? `${(cropHiMap[recCrop.innerText]||recCrop.innerText)}. ${translateTipToHindi(recTip.innerText)}` : `${recCrop.innerText}. ${recTip.innerText}`) : '');
     if (!text) {
-      alert('Nothing to speak yet — generate a recommendation first.');
+      const Ls2 = langSelect.value;
+      alert(strings[Ls2] && strings[Ls2].nothingToSpeak ? strings[Ls2].nothingToSpeak : 'Nothing to speak yet — generate a recommendation first.');
       return;
     }
     speakText(text);
   });
 
-  function speakText(text){
-    const utter = new SpeechSynthesisUtterance(text);
-    const lang = langSelect.value === 'hi' ? 'hi-IN' : 'en-IN';
-    utter.lang = lang;
-    const voices = speechSynthesis.getVoices();
-    const desired = voices.find(v => v.lang.startsWith(lang));
-    if (desired) utter.voice = desired;
-    utter.rate = 0.95;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utter);
+  function translateFertToHindi(f){
+    if (!f) return '';
+    let x = f;
+    x = x.replace('Organic compost','जैविक खाद');
+    x = x.replace('Urea + DAP (follow local rate)','यूरिया + DAP (स्थानीय दर अनुसार)');
+    x = x.replace('Nitrogen + Phosphorus','नाइट्रोजन + फॉस्फोरस');
+    x = x.replace('NPK 20:20:0','एनपीके 20:20:0');
+    x = x.replace('Urea + Superphosphate','यूरिया + सुपरफॉस्फेट');
+    x = x.replace('Lime + Organic manure if acidic','यदि अम्लीय हो तो चूना + जैविक खाद');
+    x = x.replace('Minimal nitrogen, inoculated seed; compost','कम नाइट्रोजन, इनोकुलेटेड बीज; कम्पोस्ट');
+    x = x.replace('NPK 40:20:0','एनपीके 40:20:0');
+    x = x.replace('NPK (40:20:20)','एनपीके (40:20:20)');
+    x = x.replace('NPK 60:40:20 + Gypsum','एनपीके 60:40:20 + जिप्सम');
+    x = x.replace('Urea + DAP + Potash','यूरिया + DAP + पोटाश');
+    x = x.replace('Low fertilizer requirement','कम उर्वरक आवश्यकता');
+    x = x.replace('Apply lime + organic manure; then choose tolerant crops','चूना + जैविक खाद दें; फिर सहनशील फसल चुनें');
+    return x;
   }
-  langSelect.addEventListener('change', () => {
-    document.getElementById('recTitle').innerText = strings[langSelect.value].resultTitle;
-    displayImgAnalysis(lastImageResult);
-  });
+  let ghVoices = [];
+  function refreshVoices(){ ghVoices = speechSynthesis.getVoices(); }
+  if (window.speechSynthesis) {
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
+  }
+  function normalizeForLang(text, lang){
+    if (lang === 'hi-IN') {
+      // Replace periods with Devanagari danda and add spaces to improve phrasing
+      let t = text.replace(/\s*\.\s*/g, '। ');
+      t = t.replace(/\s*&\s*/g, ' और ');
+      // compact multiple spaces
+      t = t.replace(/\s{2,}/g, ' ');
+      return t;
+    }
+    return text;
+  }
+  function pickVoice(lang){
+    if (!ghVoices || !ghVoices.length) ghVoices = speechSynthesis.getVoices();
+    const byLang = ghVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+    
+    if (lang === 'hi-IN') {
+      // Prefer high-quality Hindi voices
+      const preferredNames = [
+        'Google हिन्दी', 'Google Hindi', 'Microsoft Heera', 'Microsoft Kalpana', 'Microsoft Hemant',
+        'Hindi', 'हिन्दी', 'India', 'Indian', 'Devanagari'
+      ];
+      const preferred = byLang.find(v => preferredNames.some(n => (v.name||'').includes(n))) || byLang[0];
+      return preferred || null;
+    } else {
+      // For English, prefer clear voices
+      const preferredNames = ['Google English', 'Microsoft David', 'Microsoft Zira', 'English'];
+      const preferred = byLang.find(v => preferredNames.some(n => (v.name||'').includes(n))) || byLang[0];
+      return preferred || null;
+    }
+  }
+  function speakText(text){
+    const lang = langSelect.value === 'hi' ? 'hi-IN' : 'en-IN';
+    const normalizedText = normalizeForLang(text, lang);
+    const utter = new SpeechSynthesisUtterance(normalizedText);
+    utter.lang = lang;
+    
+    const voice = pickVoice(lang);
+    if (voice) {
+      utter.voice = voice;
+      console.log('Using voice:', voice.name, 'for language:', lang);
+    }
+    
+    // Optimize speech parameters for each language
+    if (lang === 'hi-IN') {
+      utter.rate = 0.85; // Slower for Hindi clarity
+      utter.pitch = 1.1; // Slightly higher pitch for Hindi
+    } else {
+      utter.rate = 0.95; // Normal rate for English
+      utter.pitch = 1.0; // Normal pitch for English
+    }
+    
+    utter.volume = 1.0;
+    
+    // Add event listeners for better user experience
+    utter.onstart = () => console.log('Speech started');
+    utter.onend = () => console.log('Speech ended');
+    utter.onerror = (e) => console.error('Speech error:', e);
+    
+    speechSynthesis.cancel();
+    // Give voices a moment to load if needed
+    setTimeout(() => speechSynthesis.speak(utter), 100);
+  }
+  // Add language change event listener
+  if (langSelect) {
+    langSelect.addEventListener('change', () => {
+      // Save language preference
+      localStorage.setItem('greenharvest_lang', langSelect.value);
+      applyI18n();
+    });
+  }
   if ('serviceWorker' in navigator) {
     try {
       const swCode = `
@@ -440,8 +826,310 @@ if (best.crop === 'Jowar') { fert = 'Low fertilizer requirement'; tip = 'Ideal f
     if (ev.key === 'Enter' && ev.target.tagName !== 'TEXTAREA') {
     }
   });
-  imgAnalysis.innerText = strings[langSelect.value].imgNo;
+  applyI18n();
+
+
+
+
+
+
+
+
+  // Notification System
+  function setupNotifications() {
+    // Check for notifications on load
+    setTimeout(() => {
+      showNotification('Welcome to GreenHarvest!', 'info');
+    }, 2000);
+  }
+
+  function showNotification(message, type = 'info') {
+    const container = document.getElementById('notificationContainer');
+    const notification = document.createElement('div');
+    notification.className = 'notification';
+    notification.style.borderLeftColor = type === 'success' ? '#4CAF50' : type === 'warning' ? '#FF9800' : type === 'error' ? '#F44336' : '#2196F3';
+    
+    notification.innerHTML = `
+      <div class="notification-header">
+        <div class="notification-title">${type === 'success' ? '✅' : type === 'warning' ? '⚠' : type === 'error' ? '❌' : 'ℹ'} ${message}</div>
+        <button class="notification-close" onclick="this.parentElement.parentElement.remove()">×</button>
+      </div>
+    `;
+    
+    container.appendChild(notification);
+    setTimeout(() => notification.classList.add('show'), 100);
+    setTimeout(() => notification.remove(), 5000);
+  }
+
+  // Browser compatibility check
+  function checkBrowserCompatibility() {
+    const userAgent = navigator.userAgent;
+    const isChrome = /Chrome/.test(userAgent) && /Google Inc/.test(navigator.vendor);
+    const isEdge = /Edg/.test(userAgent);
+    const isFirefox = /Firefox/.test(userAgent);
+    const isSafari = /Safari/.test(userAgent) && !/Chrome/.test(userAgent);
+    
+    console.log('Browser detected:', { isChrome, isEdge, isFirefox, isSafari });
+    
+    // Check for required features
+    const hasSpeechRecognition = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    const hasSpeechSynthesis = !!window.speechSynthesis;
+    const hasLocalStorage = !!window.localStorage;
+    
+    console.log('Feature support:', { hasSpeechRecognition, hasSpeechSynthesis, hasLocalStorage });
+    
+    if (!hasLocalStorage) {
+      showNotification('Local storage not supported - language preferences won\'t be saved', 'warning');
+    }
+    
+    if (!hasSpeechRecognition) {
+      showNotification('Speech recognition not available - microphone features disabled', 'info');
+    }
+    
+    if (!hasSpeechSynthesis) {
+      showNotification('Text-to-speech not available - audio features disabled', 'info');
+    }
+  }
+
+  // Chatbot functionality
+  let chatbotOpen = false;
+  let chatHistory = [];
+
+  // Agricultural knowledge base
+  const agriculturalKB = {
+    en: {
+      crops: {
+        'maize': 'Maize grows best in loamy soil with pH 5.5-7.5. It needs 200mm+ rainfall and grows in summer/monsoon seasons.',
+        'wheat': 'Wheat prefers loamy/clay soil with pH 6.0-7.5. It needs 300mm+ rainfall and grows in winter season.',
+        'rice': 'Rice grows in clay/silt soil with pH 5.0-7.0. It needs 400mm+ rainfall and grows in monsoon season.',
+        'potato': 'Potato grows in loamy/silt soil with pH 5.0-6.5. It needs 150mm+ rainfall and grows in winter season.'
+      },
+      soil: {
+        'loamy': 'Loamy soil is ideal for most crops. It has good drainage and water retention.',
+        'clay': 'Clay soil retains water well but needs good drainage. Add organic matter to improve structure.',
+        'sandy': 'Sandy soil drains quickly but needs frequent irrigation and organic matter.',
+        'silt': 'Silt soil is fertile but can compact easily. Good for rice and other water-loving crops.'
+      },
+      general: [
+        'Rotate crops to maintain soil health and prevent diseases.',
+        'Test soil pH every 2-3 years and adjust with lime or sulfur.',
+        'Use organic compost to improve soil structure and fertility.',
+        'Water early morning or evening to reduce evaporation.',
+        'Monitor plants regularly for pests and diseases.',
+        'Use mulch to retain moisture and control weeds.'
+      ]
+    },
+    hi: {
+      crops: {
+        'maize': 'मक्का दोमट मिट्टी में pH 5.5-7.5 के साथ सबसे अच्छा उगता है। इसे 200mm+ वर्षा चाहिए और गर्मी/मानसून में उगता है।',
+        'wheat': 'गेहूँ दोमट/चिकनी मिट्टी पसंद करता है pH 6.0-7.5 के साथ। इसे 300mm+ वर्षा चाहिए और सर्दी में उगता है।',
+        'rice': 'धान चिकनी/गाद मिट्टी में pH 5.0-7.0 के साथ उगता है। इसे 400mm+ वर्षा चाहिए और मानसून में उगता है।',
+        'potato': 'आलू दोमट/गाद मिट्टी में pH 5.0-6.5 के साथ उगता है। इसे 150mm+ वर्षा चाहिए और सर्दी में उगता है।'
+      },
+      soil: {
+        'loamy': 'दोमट मिट्टी अधिकांश फसलों के लिए आदर्श है। इसमें अच्छी जलनिकासी और जल धारण क्षमता है।',
+        'clay': 'चिकनी मिट्टी पानी को अच्छी तरह रोकती है लेकिन अच्छी जलनिकासी चाहिए। संरचना सुधारने के लिए जैविक पदार्थ मिलाएं।',
+        'sandy': 'बलुई मिट्टी तेजी से सूख जाती है लेकिन बार-बार सिंचाई और जैविक पदार्थ चाहिए।',
+        'silt': 'गाद मिट्टी उपजाऊ है लेकिन आसानी से दब सकती है। धान और अन्य पानी-प्रेमी फसलों के लिए अच्छी है।'
+      },
+      general: [
+        'मिट्टी स्वास्थ्य बनाए रखने और रोगों को रोकने के लिए फसल चक्र अपनाएं।',
+        'हर 2-3 साल में मिट्टी का pH जांचें और चूना या सल्फर से समायोजित करें।',
+        'मिट्टी की संरचना और उर्वरता सुधारने के लिए जैविक कम्पोस्ट का उपयोग करें।',
+        'वाष्पीकरण कम करने के लिए सुबह या शाम को पानी दें।',
+        'कीटों और रोगों के लिए पौधों की नियमित निगरानी करें।',
+        'नमी बनाए रखने और खरपतवार नियंत्रण के लिए मल्च का उपयोग करें।'
+      ]
+    }
+  };
+
+  function initializeChatbot() {
+    const chatbotToggle = document.getElementById('chatbotToggle');
+    const chatbotContainer = document.getElementById('chatbotContainer');
+    const chatbotClose = document.getElementById('chatbotClose');
+    const chatbotSend = document.getElementById('chatbotSend');
+    const chatbotInput = document.getElementById('chatbotInput');
+
+    // Toggle chatbot
+    chatbotToggle.addEventListener('click', () => {
+      chatbotOpen = !chatbotOpen;
+      chatbotContainer.style.display = chatbotOpen ? 'flex' : 'none';
+      chatbotToggle.style.display = chatbotOpen ? 'none' : 'flex';
+      if (chatbotOpen) {
+        chatbotInput.focus();
+      }
+    });
+
+    // Close chatbot
+    chatbotClose.addEventListener('click', () => {
+      chatbotOpen = false;
+      chatbotContainer.style.display = 'none';
+      chatbotToggle.style.display = 'flex';
+    });
+
+    // Send message
+    function sendMessage() {
+      const message = chatbotInput.value.trim();
+      if (!message) return;
+
+      addMessage(message, 'user');
+      chatbotInput.value = '';
+      
+      // Show typing indicator
+      showTypingIndicator();
+      
+      // Generate response
+      setTimeout(() => {
+        hideTypingIndicator();
+        const response = generateResponse(message);
+        addMessage(response, 'bot');
+      }, 1000 + Math.random() * 1000);
+    }
+
+    chatbotSend.addEventListener('click', sendMessage);
+    chatbotInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+  }
+
+  function addMessage(text, sender) {
+    const messagesContainer = document.getElementById('chatbotMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `chatbot-message ${sender}`;
+    
+    const bubbleDiv = document.createElement('div');
+    bubbleDiv.className = `message-bubble ${sender}`;
+    bubbleDiv.innerHTML = text;
+    
+    messageDiv.appendChild(bubbleDiv);
+    messagesContainer.appendChild(messageDiv);
+    
+    // Scroll to bottom
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    // Store in history
+    chatHistory.push({ text, sender, timestamp: Date.now() });
+  }
+
+  function showTypingIndicator() {
+    const messagesContainer = document.getElementById('chatbotMessages');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'chatbot-message bot';
+    typingDiv.id = 'typingIndicator';
+    
+    const bubbleDiv = document.createElement('div');
+    bubbleDiv.className = 'message-bubble bot typing-indicator';
+    bubbleDiv.innerHTML = `
+      <span>${strings[langSelect.value].chatbotTyping}</span>
+      <div class="typing-dots">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    `;
+    
+    typingDiv.appendChild(bubbleDiv);
+    messagesContainer.appendChild(typingDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+  function hideTypingIndicator() {
+    const typingIndicator = document.getElementById('typingIndicator');
+    if (typingIndicator) {
+      typingIndicator.remove();
+    }
+  }
+
+  function generateResponse(userMessage) {
+    const lang = langSelect.value;
+    const kb = agriculturalKB[lang];
+    const lowerMessage = userMessage.toLowerCase();
+    
+    // Check for crop questions
+    for (const [crop, info] of Object.entries(kb.crops)) {
+      if (lowerMessage.includes(crop) || lowerMessage.includes(cropHiMap[crop] || '')) {
+        return info;
+      }
+    }
+    
+    // Check for soil questions
+    for (const [soil, info] of Object.entries(kb.soil)) {
+      if (lowerMessage.includes(soil)) {
+        return info;
+      }
+    }
+    
+    // Check for general keywords
+    if (lowerMessage.includes('help') || lowerMessage.includes('सहायता')) {
+      return lang === 'hi' ? 
+        'मैं आपकी कैसे मदद कर सकता हूँ? फसलों, मिट्टी, या खेती के बारे में पूछें!' :
+        'How can I help you? Ask about crops, soil, or farming!';
+    }
+    
+    if (lowerMessage.includes('weather') || lowerMessage.includes('मौसम')) {
+      return lang === 'hi' ?
+        'मौसम के लिए स्थानीय मौसम विभाग की जांच करें। सामान्य सलाह: गर्म मौसम में सुबह/शाम पानी दें।' :
+        'Check local weather department for weather updates. General advice: Water in morning/evening during hot weather.';
+    }
+    
+    if (lowerMessage.includes('fertilizer') || lowerMessage.includes('खाद')) {
+      return lang === 'hi' ?
+        'जैविक खाद सबसे अच्छी है। मिट्टी परीक्षण के बाद NPK खाद का उपयोग करें।' :
+        'Organic compost is best. Use NPK fertilizers after soil testing.';
+    }
+    
+    // Default responses
+    const defaultResponses = lang === 'hi' ? [
+      'यह एक अच्छा सवाल है! कृपया अधिक विवरण दें ताकि मैं बेहतर सलाह दे सकूं।',
+      'मैं आपकी मदद करने के लिए यहाँ हूँ। फसल या मिट्टी के बारे में विशिष्ट प्रश्न पूछें।',
+      'कृषि के बारे में और जानने के लिए हमारे फॉर्म का उपयोग करें या विशिष्ट प्रश्न पूछें।'
+    ] : [
+      'That\'s a great question! Please provide more details so I can give better advice.',
+      'I\'m here to help you. Ask specific questions about crops or soil.',
+      'Use our form to learn more about agriculture or ask specific questions.'
+    ];
+    
+    return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+  }
+
+  // Initialize everything when page loads
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      // Check browser compatibility first
+      checkBrowserCompatibility();
+      
+      // Load saved language preference
+      const savedLang = localStorage.getItem('greenharvest_lang') || 'en';
+      const langSelectEl = document.getElementById('langSelect');
+      if (langSelectEl) {
+        langSelectEl.value = savedLang;
+      }
+      
+      // Apply translations immediately
+      setTimeout(() => {
+        try {
+          applyI18n();
+          setupNotifications();
+          initializeChatbot();
+          console.log('GreenHarvest initialized successfully');
+        } catch (error) {
+          console.error('Error during initialization:', error);
+          showNotification('Some features may not work properly', 'warning');
+        }
+      }, 100);
+    } catch (error) {
+      console.error('Critical initialization error:', error);
+      alert('Error loading the application. Please refresh the page.');
+    }
+  });
 
   </script>
+  <script>
+    // Point chatbot to local AI server (Option A)
+    window.GREENHARVEST_CHAT_API_URL = 'http://localhost:8080/chat';
+  </script>
+  <script defer src="assets/chatbot.js"></script>
 </body>
 </html>
